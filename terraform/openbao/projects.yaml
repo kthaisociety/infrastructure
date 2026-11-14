@@ -39,3 +39,9 @@ pyrmit-backend: {}
 identity-service: {}
 
 kth-course-community: {}
+
+# MLflow (IT-36). Not a kthaisociety/deployments project: a compose in terraform/dokploy (mlflow.tf),
+# which reads its bucket's credentials from secret/mlflow/production/storage.
+mlflow:
+  environments: [production]
+  storage: {}
