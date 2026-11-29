@@ -16,3 +16,17 @@ provider "dokploy" {
 locals {
   openbao_host = "bao.localhost"
 }
+
+# The database-backups destination, at the object storage stand-in (local-s3, run by kthais-local), with
+# the key from mock/glesys.
+locals {
+  database_backups_endpoint = "http://local-s3:9000"
+}
+
+# terraform/glesys's state: the stand-in in local/mock/glesys.
+data "terraform_remote_state" "glesys" {
+  backend = "local"
+  config = {
+    path = "/workspace/local/.state/tofu/glesys.tfstate"
+  }
+}

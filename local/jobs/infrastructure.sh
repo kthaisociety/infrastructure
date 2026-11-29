@@ -35,13 +35,14 @@ case $cmd in
       root openbao apply -auto-approve
       root dokploy apply -auto-approve
     else
-      glesys apply -auto-approve # the stand-in's outputs, which openbao's plan reads
+      glesys apply -auto-approve # the stand-in's outputs, which openbao's and dokploy's plans read
       root openbao plan
       root dokploy plan
     fi
     ;;
   apply-dokploy)
     add_overrides infrastructure
+    glesys apply -auto-approve # the stand-in's outputs, which dokploy reads (database backups)
     root dokploy apply -auto-approve "$@"
     ;;
   *)

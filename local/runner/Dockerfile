@@ -4,7 +4,8 @@
 FROM python:3.12.15-slim-bookworm
 
 # The workflows' TOFU_VERSION; yq is mikefarah's v4, as on GitHub's runners. For the server's
-# architecture: amd64, or arm64 on Apple silicon (TARGETARCH, from the build).
+# architecture (TARGETARCH, from the build): amd64, also on Apple silicon (an amd64 server under
+# Rosetta), or arm64 on an arm64 Linux machine.
 ARG TARGETARCH
 ARG TOFU_VERSION=1.12.6
 ARG TOFU_SHA256_amd64=5dc43da4f750f33873dc25e94587128709e819e544b7be9016b255316153c3a8
