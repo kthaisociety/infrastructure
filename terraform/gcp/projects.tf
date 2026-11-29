@@ -21,8 +21,12 @@ locals {
     # The identity service's project: the one Google sign-in client every KTHAIS app goes through, and
     # the account that manages Google Workspace (identity.tf).
     kthais-identity = {
-      name   = "identity"
-      owners = ["user:sam@kthais.com", "user:vilhelm@kthais.com"]
+      name = "identity"
+      owners = [
+        "user:sam@kthais.com",
+        "user:vilhelm@kthais.com",
+        "user:pavlos.spanoudakis@kthais.com",
+      ]
       apis = [
         "admin.googleapis.com", # Admin SDK: Workspace accounts
         "iam.googleapis.com",   # for the service account in identity.tf
@@ -34,6 +38,27 @@ locals {
       name   = "mattermost"
       owners = ["user:sam@kthais.com", "user:vilhelm@kthais.com"]
       apis   = ["people.googleapis.com"] # Mattermost reads the profile of whoever signs in
+    }
+
+    # Lucid's Gmail clients, one per environment, for "Connect Gmail". Lucid signs people in through the
+    # identity client; these only read the mailbox someone connects, at Lucid's own /auth/gmail/callback.
+    kthais-lucid = {
+      name = "lucid"
+      owners = [
+        "user:sam@kthais.com",
+        "user:angelos.zacharioudakis@kthais.com",
+        "user:pavlos.spanoudakis@kthais.com",
+      ]
+      apis = ["gmail.googleapis.com"] # Lucid reads the mail of whoever connects Gmail
+    }
+
+    # KTH Course Community's Google sign-in clients, one per environment. Its users are any KTH student
+    # and identity only covers kthais.com sign-ins for now, so it signs people in itself, an
+    # exception to identity-service's ADR 0002 (Linear IT-53). Sign-in needs no API.
+    kthais-course-community = {
+      name   = "course-community"
+      owners = ["user:sam@kthais.com", "user:pavlos.spanoudakis@kthais.com"]
+      apis   = []
     }
   }
 

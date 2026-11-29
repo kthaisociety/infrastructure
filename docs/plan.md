@@ -124,8 +124,10 @@ in the foundation depends on GCP, so there's no GCP project, billing account or 
   | tfstate (`os-eea34`) | CI: OpenTofu state, bucket `kthais-tfstate` |
   | `openbao-snapshots` (new) | OpenBao's snapshot job |
   | `website-psql-backups` (`os-8d2b7`) | Dokploy: backups of the website's Postgres |
+  | `database-backups` (new) | Dokploy: backups of the production Postgres databases `deployments` creates ([database-backups.md](database-backups.md)) |
   | `mattermost-backups` (`os-a273a`) | Mattermost's own backups |
   | `mattermost-file-storage` (`os-558b4`) | Mattermost's live file uploads (production data) |
+  | `<project>-<env>` (one per environment of a project with `storage`) | That app's files, in the bucket `kthais-<project>-<env>`, or one per name in its `buckets` list ([app-delivery.md](app-delivery.md) 2.7) |
 
   A leaked key for one instance can't touch the others. All are imported into `terraform/glesys` and
   `prevent_destroy`; consumers keep their existing credentials, which GleSYS can't import.
@@ -134,7 +136,10 @@ in the foundation depends on GCP, so there's no GCP project, billing account or 
   imported; credentials can't, so existing ones get replaced by OpenTofu-managed ones and then deleted.
   Credential secret keys end up in state; state is encrypted.
 - **Buckets** aren't in the GleSYS API. The state bucket is created by hand (it must exist before
-  `tofu init`); the snapshot job creates its own bucket if missing; the backups bucket exists.
+  `tofu init`); the snapshot job creates its own bucket if missing; the backups bucket exists. Apps'
+  buckets are created through the S3 API by the `aminueza/minio` provider, one configuration per
+  instance, with a credential of OpenTofu's own in that instance (`terraform/glesys/storage.tf`). Bucket
+  names are global across GleSYS.
 - **Chicken-and-egg:** `terraform/glesys` stores its state in the `tfstate` instance it manages. Create
   that instance, the `kthais-tfstate` bucket and CI's credential by hand in the GleSYS UI, then import
   the instance. CI's credential stays hand-made: OpenTofu managing the key it runs with would be
@@ -151,8 +156,9 @@ in the foundation depends on GCP, so there's no GCP project, billing account or 
   with `-lock=false`. Never apply from a laptop.
 - **Versioning** is enabled on the state bucket (tested 2026-09-30), so a bad or overwritten state can be
   restored from an earlier version.
-- **App backups:** Dokploy's backup destination is `website-psql-backups`; new projects' backups go
-  there too, or get their own instance.
+- **App backups:** the website's Postgres keeps its destination, `website-psql-backups`. Projects on the
+  pipeline get theirs from `deployments`, to the `database-backups` instance (IT-18,
+  [database-backups.md](database-backups.md)).
 
 `terraform/glesys/versions.tf` is the reference backend and encryption block; every root module copies
 it with its own `key`.
