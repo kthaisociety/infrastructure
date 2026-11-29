@@ -6,7 +6,7 @@
 #   install-dokploy.sh <advertise address>
 set -eu
 
-DOKPLOY_IMAGE=dokploy/dokploy:v0.30.8 # production's (docs/openbao-deploy.md, A1)
+DOKPLOY_IMAGE=dokploy/dokploy:v0.30.10 # production's (docs/openbao-deploy.md, A1, still says v0.30.8)
 POSTGRES_IMAGE=postgres:16
 TRAEFIK_IMAGE=traefik:v3.7.13 # production's since runbook C0; the installer ships v3.6.25
 

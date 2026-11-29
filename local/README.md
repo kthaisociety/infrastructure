@@ -1,6 +1,6 @@
 # local: KTHAIS's Dokploy platform, locally
 
-A local copy of production's platform (Dokploy v0.30.8, Traefik, OpenBao 2.7.0), built by the **real**
+A local copy of production's platform (Dokploy v0.30.10, Traefik, OpenBao 2.7.0), built by the **real**
 OpenTofu of this repo and of `deployments`, through a local stand-in for their GitHub Actions. Add a line
 to `projects.yaml` or a `project.yaml` in your checkout, run one command, and it exists locally, the same
 way a merge to `main` makes it exist in production.
