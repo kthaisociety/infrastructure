@@ -44,7 +44,7 @@ Several choices below were tested in a prototype built for the DD2482 course (a 
 KTHAIS infrastructure): a Dokploy cluster on GCP managed by Terraform stages with the same
 `vanillauys/dokploy` provider, OpenBao 2.7 with a static seal, per-project Dokploy vault providers, and CI
 that builds images and deploys them through Dokploy's API. Findings from it are marked _(prototype)_. They
-were verified on Dokploy v0.30.7; we run v0.30.8.
+were verified on Dokploy v0.30.7; we run v0.30.10.
 
 ## Decisions
 
@@ -689,7 +689,7 @@ gets its own module under `dokploy/projects/<project>/`.
 ### Phase 2 — OpenBao on Dokploy
 _Done 2026-10-01._ Exact steps: [openbao-deploy.md](openbao-deploy.md), Parts A and C.
 
-1. Keep Dokploy at or above the provider's target (we run v0.30.8; provider 1.8.0 targets v0.30.8).
+1. Keep Dokploy at or above the provider's target (we run v0.30.10; provider 1.8.0 targets v0.30.8).
 2. Create the Dokploy `terraform` admin user and its API key (rate limiting off), into 1Password and
    GitHub.
 3. `bao.kthais.com` in the `dnscontrol` repo (`HOST_SYNAPSE("bao")`).
