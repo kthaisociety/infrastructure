@@ -90,6 +90,10 @@ GitHub Actions signs in with its OIDC token; there are no AWS keys in GitHub. Ma
 | management | `tofu-apply` | AdministratorAccess | The same, environment `production` |
 | staging, production | `tofu-plan` | ReadOnlyAccess | Management's `tofu-plan` |
 
+The roles match GitHub's token on its immutable subject, with the org's and repo's IDs, as OpenBao's CI
+login does: `repo:kthaisociety@57193069/infrastructure@1397232852:environment:<plan|production>`. A
+renamed repo keeps working; a deleted and recreated one doesn't.
+
 Plus the identity provider `token.actions.githubusercontent.com` (audience `sts.amazonaws.com`) in
 management. `tofu-apply` reaches the member accounts through `OrganizationAccountAccessRole`, which AWS
 Organizations made in each.
