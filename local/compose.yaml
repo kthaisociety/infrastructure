@@ -11,6 +11,10 @@ services:
     hostname: kthais-dokploy
     privileged: true
     restart: unless-stopped
+    # Time for the server's Engine to stop its containers and leave the swarm, which takes it a few
+    # seconds. With Docker's default, the server was killed partway through (exit 137), and the Engine
+    # restarted with its state half saved. On Apple silicon, under Rosetta, it then froze after `start`.
+    stop_grace_period: 2m
     # The Engine on its unix socket only: the image's default also listens on tcp://0.0.0.0:2375, which
     # any container on Docker Desktop's network could reach.
     command: ["dockerd", "--host=unix:///var/run/docker.sock"]
