@@ -124,7 +124,8 @@ ensure_s3() {
 wait_engine() {
   local i
   for i in $(seq 60); do
-    server docker info >/dev/null 2>&1 && return
+    # With a time limit: an Engine that hangs would otherwise hang this check too, and never fail it.
+    server timeout 5 docker info >/dev/null 2>&1 && return
     [ "$i" = 60 ] && die "the server's Docker Engine didn't start: docker logs $SERVER"
     sleep 1
   done
