@@ -86,7 +86,7 @@ GitHub Actions signs in with its OIDC token; there are no AWS keys in GitHub. Ma
 
 | Account | Role | Permissions | Who can assume it |
 |---|---|---|---|
-| management | `tofu-plan` | ReadOnlyAccess | GitHub Actions in kthaisociety/infrastructure, environment `plan` |
+| management | `tofu-plan` | ReadOnlyAccess, plus `sts:AssumeRole` on the members' `tofu-plan` (inline policy `assume-member-tofu-plan`) | GitHub Actions in kthaisociety/infrastructure, environment `plan` |
 | management | `tofu-apply` | AdministratorAccess | The same, environment `production` |
 | staging, production | `tofu-plan` | ReadOnlyAccess | Management's `tofu-plan` |
 
