@@ -14,6 +14,8 @@ Dokploy projects and the images they run) are in
 - [docs/onboarding-service-migration.md](docs/onboarding-service-migration.md): the first app moved.
 - [docs/gcp.md](docs/gcp.md): Google Cloud: the three projects we're moving to, what's in code, what's
   made by hand, and how CI signs in.
+- [docs/aws.md](docs/aws.md): AWS: the organization and its three accounts, sign-in, SES, and
+  how an app gets an AWS user.
 - [docs/plan.md](docs/plan.md): the platform's plan (OpenBao, state, disaster recovery);
   [docs/openbao-deploy.md](docs/openbao-deploy.md): how OpenBao was deployed;
   [docs/openbao-recovery.md](docs/openbao-recovery.md): root token or CI login trouble.
@@ -30,6 +32,7 @@ Dokploy projects and the images they run) are in
 | `terraform/openbao/projects.yaml` | Every project's OpenBao side, one line each (`my-app: {}`): its policies and empty secret paths | `onboarding-service` |
 | `terraform/modules/project-secrets/` | One project environment's policy, empty path (and, for now, a provider token) | Applied |
 | `terraform/gcp/` | The identity, Mattermost and Lucid projects on Google Cloud: owners, APIs, service accounts. CI signs in through a third project, the only one made by hand ([docs/gcp.md](docs/gcp.md)) | Applied |
+| `terraform/aws/` | The AWS organization's accounts, SES for kthais.com, and an IAM user per app. CI signs in through roles made by hand in the management account ([docs/aws.md](docs/aws.md)) | Not yet applied |
 | `local/` | `kthais-local`: the platform on your machine, in Docker, for testing changes to this repo and `deployments` | Local only |
 
 State is stored encrypted in GleSYS Object Storage. Pull requests run checks and, after a reviewer

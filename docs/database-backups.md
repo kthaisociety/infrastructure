@@ -89,10 +89,10 @@ Backup** on. It sends one for every backup, failed or not. The notification is s
 Dokploy (Settings → Notifications), not in OpenTofu yet: **after a fresh Dokploy install, set it up
 again**, with Database Backup on.
 
-**A failure email contains the destination's secret key.** Dokploy v0.30.8 puts the failed command in
-the error it sends, and the command has the key in it. Anyone with that email can read and delete
-every dump. A failed **Run Manual Backup** shows the same error on screen. So a failure email means
-rotating the credential, whatever failed:
+**A failure email contains the destination's secret key.** Dokploy (v0.30.10, as v0.30.8 before it)
+puts the failed command in the error it sends, and the command has the key in it. Anyone with that
+email can read and delete every dump. A failed **Run Manual Backup** shows the same error on screen. So
+a failure email means rotating the credential, whatever failed:
 
 1. In a PR, change `description` in `glesys_objectstorage_credential.database_backups`
    (`terraform/glesys/main.tf`), e.g. add the date. A changed description makes a new credential: on
@@ -104,12 +104,12 @@ rotating the credential, whatever failed:
 
 Then fix what failed: the email names the project and the database.
 
-v0.30.8 also writes the key to Dokploy's own log (`docker service logs dokploy`) on every backup,
+It also writes the key to Dokploy's own log (`docker service logs dokploy`) on every backup,
 failed or not. Only the host's admins can read that log, and they can read the key in Dokploy anyway.
 Dokploy has fixed both on its `canary` branch ([#5733](https://github.com/Dokploy/dokploy/pull/5733),
 [#5527](https://github.com/Dokploy/dokploy/pull/5527)), not yet in a release
-(v0.30.10 still has them). Once production runs one that has them, a failure email no longer needs a
-rotation.
+(v0.30.10, which we run, still has them). Once production runs one that has them, a failure email no
+longer needs a rotation.
 
 ## Check that they run
 

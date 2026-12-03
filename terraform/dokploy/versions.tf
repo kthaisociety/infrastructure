@@ -4,7 +4,7 @@ terraform {
   required_providers {
     dokploy = {
       source = "vanillauys/dokploy"
-      # 1.8 targets Dokploy v0.30.8, the version we run.
+      # 1.8 targets Dokploy v0.30.8. We run v0.30.10.
       version = "~> 1.8.0"
     }
   }

@@ -55,7 +55,7 @@ typed or pasted don't persist.
 
 ### A1. Check Dokploy's version
 In `https://synapse.aisociety.se`, the version is in the sidebar's footer. It must be **v0.30.8 or
-later** (the provider's target). We run v0.30.8.
+later** (the provider's target). We run v0.30.10.
 
 ### A2. Dokploy API key for OpenTofu
 1. In Dokploy, invite a user for OpenTofu (Settings → Users), role **admin** (not owner: `ops@` stays
