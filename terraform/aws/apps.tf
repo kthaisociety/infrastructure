@@ -10,7 +10,8 @@
 
 locals {
   apps = {
-    lucid = { sender = "lucid@kthais.com" }
+    lucid                = { sender = "lucid@kthais.com" }
+    kth-course-community = { sender = "coursecommunity@kthais.com" }
   }
 }
 
