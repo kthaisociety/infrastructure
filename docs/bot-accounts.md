@@ -18,7 +18,7 @@ Rules for all of them:
 
 ## GitHub Apps
 
-All three: owned by the `kthaisociety` org (Settings → Developer settings → GitHub Apps, i.e.
+All four: owned by the `kthaisociety` org (Settings → Developer settings → GitHub Apps, i.e.
 `https://github.com/organizations/kthaisociety/settings/apps`), webhook off, "only on this account",
 no OAuth, no client secret.
 
@@ -57,11 +57,23 @@ no OAuth, no client secret.
 | If the key leaks | anyone with it can open and merge PRs in `deployments` without human review, still only passing every required check (`bot-scope` limits bot PRs to `projects/*/release.yaml`). Rotate at once. |
 | If it stops working | automatic deploys stop at the PR step |
 
+### `kthais-skills-release`
+| | |
+|---|---|
+| App ID / Client ID | 5995405 / `Iv23ligD13aD9PYpcQ0u` |
+| Permissions | Contents: read and write (Metadata: read) |
+| Installed on | `skills-claude`, `skills-codex`, `skills-agy` only |
+| Used by | `skills`' `release.yml`, to push each release's tree and its `vX.Y.Z` tag to the three release repos. Only its `publish` job, which installs nothing, reads the secrets. The `build` job runs third-party installers and never sees them |
+| Ruleset | in each release repo, the only bypass of "master: admins only" and "release tags: admins only" apart from the repository admin role |
+| Secrets | `SKILLS_APP_CLIENT_ID`, `SKILLS_APP_PRIVATE_KEY` in `skills`' `release` environment, which only `main` may deploy to. Never repo or org secrets |
+| If the key leaks | anyone with it can push to `master` and create or move `v*` tags in the three release repos, past their rulesets. Members install skills from those repos, so the pushed code runs in their agents. Rotate at once. |
+| If it stops working | releases fail in the `publish` job, before any release repo changes. Nothing else breaks |
+
 ### Rotating an App's key
 1. App's settings page → **Generate a private key** (the App can hold several at once).
 2. Set it: `gh secret set <NAME>_PRIVATE_KEY --org kthaisociety --visibility selected --repos <every repo> < new.pem`
    (org secrets; `--repos` replaces the list, so name all of them) or `-R kthaisociety/deployments`
-   (`kthais-deploy`). Then `rm -P new.pem`.
+   (`kthais-deploy`) or `-R kthaisociety/skills --env release` (`kthais-skills-release`). Then `rm -P new.pem`.
 3. Delete the old key on the App's page. It stops working at once.
 
 ## Dokploy users
