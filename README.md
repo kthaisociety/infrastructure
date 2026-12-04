@@ -21,6 +21,8 @@ Dokploy projects and the images they run) are in
   [docs/openbao-recovery.md](docs/openbao-recovery.md): root token or CI login trouble.
 - [docs/database-backups.md](docs/database-backups.md): the production databases' scheduled backups, and
   how to restore one.
+- [local/README.md](local/README.md): a local copy of the platform, built by this repo's and 
+  `deployments`' real OpenTofu, for trying a change before its PR.
 
 | Path | What | Status |
 |---|---|---|
@@ -31,6 +33,7 @@ Dokploy projects and the images they run) are in
 | `terraform/modules/project-secrets/` | One project environment's policy, empty path (and, for now, a provider token) | Applied |
 | `terraform/gcp/` | The identity, Mattermost, Lucid and Course Community projects on Google Cloud: owners, APIs, service accounts. CI signs in through the provisioner project, the only one made by hand ([docs/gcp.md](docs/gcp.md)) | Applied |
 | `terraform/aws/` | The AWS organization's accounts, SES for kthais.com, and an IAM user per app. CI signs in through roles made by hand in the management account ([docs/aws.md](docs/aws.md)) | Not yet applied |
+| `local/` | `kthais-local`: the platform on your machine, in Docker, for testing changes to this repo and `deployments` | Local only |
 
 State is stored encrypted in GleSYS Object Storage. Pull requests run checks and, after a reviewer
 approves, `tofu plan`; merges to `main` run `tofu apply` from the `production` environment. Nothing is
