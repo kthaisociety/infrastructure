@@ -2,16 +2,21 @@
 # Not a kthaisociety/deployments project: we don't build or release MLflow, so it runs here as a compose,
 # like OpenBao, and changes by PR. Production only.
 #
-#   postgres  run metadata. On the compose's own network only, so it needs no password (trust auth):
-#             only the mlflow container can reach it. Never put it on dokploy-network. Backed up daily.
+#   postgres  two databases: `mlflow` (runs) and `mlflow_auth` (users and permissions). On the compose's
+#             own network only, so it needs no password (trust auth): only the mlflow container can reach
+#             it. Never put it on dokploy-network. Both backed up daily.
 #   mlflow    the server, at https://mlflow.kthais.com. Artifacts go to its own GleSYS bucket through
 #             the server (artifact proxying), so clients never hold the bucket's keys.
 #
-# NO SIGN-IN for now: anyone who can reach the address can read, write and delete runs and artifacts.
+# Sign-in is MLflow's own basic-auth app: a user per person, username = their kthais.com email, created by
+# an admin (docs/mlflow.md). Every request needs a username and password, except /health and /static.
+# Everyone can read every experiment (default_permission = READ); only its creator, or someone they grant
+# EDIT or MANAGE, can change it. Traefik limits requests per IP, generously: training scripts send many.
 #
-# The bucket's credentials are ${{vault…}} references in the compose's env, resolved by Dokploy at deploy
-# time from secret/mlflow/production/storage (written by terraform/openbao, storage.tf, from `mlflow` in
-# its projects.yaml). They never enter this state.
+# The bucket's credentials and the sign-in secrets are ${{vault…}} references in the compose's env,
+# resolved by Dokploy at deploy time from secret/mlflow/production/storage (terraform/openbao, storage.tf)
+# and secret/mlflow/production/database/mlflow-auth (terraform/openbao, mlflow.tf). They never enter this
+# state.
 
 locals {
   mlflow_host = "mlflow.kthais.com"
@@ -27,10 +32,44 @@ locals {
   # root on merge (tofu.yml). So one PR is enough.
   mlflow_provider_token = try(data.terraform_remote_state.openbao.outputs.dokploy_providers[local.mlflow_provider_name].token, "")
 
-  mlflow_env = join("\n", [
-    for k in ["S3_ACCESS_KEY_ID", "S3_SECRET_ACCESS_KEY", "S3_ENDPOINT", "S3_REGION", "S3_BUCKET"] :
-    "${k}=$${{vault.${local.mlflow_provider_name}.mlflow/production/storage:${k}}}"
-  ])
+  mlflow_env = join("\n", concat(
+    [
+      for k in ["S3_ACCESS_KEY_ID", "S3_SECRET_ACCESS_KEY", "S3_ENDPOINT", "S3_REGION", "S3_BUCKET"] :
+      "${k}=$${{vault.${local.mlflow_provider_name}.mlflow/production/storage:${k}}}"
+    ],
+    [
+      for k in ["ADMIN_PASSWORD", "FLASK_SECRET_KEY"] :
+      "${k}=$${{vault.${local.mlflow_provider_name}.mlflow/production/database/mlflow-auth:${k}}}"
+    ],
+  ))
+
+  # MLflow's basic-auth app. The admin's password comes from the env (MLFLOW_AUTH_ADMIN_PASSWORD), which
+  # wins over this file; MLflow uses it only to create `admin` in an empty user store.
+  # auth_cache_ttl_seconds: each worker remembers a correct password for 60 s instead of hashing it again
+  # on every request (scrypt, slow by design). A deleted user or changed password can still work on other
+  # workers for up to that long.
+  mlflow_auth_ini = <<-EOT
+    [mlflow]
+    default_permission = READ
+    database_uri = postgresql://mlflow@postgres:5432/mlflow_auth
+    admin_username = admin
+    authorization_function = mlflow.server.auth:authenticate_request_basic_auth
+    auth_cache_ttl_seconds = 60
+  EOT
+
+  # Postgres's image creates only POSTGRES_DB, and only in an empty volume. This creates mlflow_auth
+  # when it's missing, so it also works on a database that already exists.
+  mlflow_create_auth_db = <<-EOT
+    import psycopg2
+
+    conn = psycopg2.connect("postgresql://mlflow@postgres:5432/mlflow")
+    conn.autocommit = True
+    with conn.cursor() as cur:
+        cur.execute("SELECT 1 FROM pg_database WHERE datname = 'mlflow_auth'")
+        if cur.fetchone() is None:
+            cur.execute("CREATE DATABASE mlflow_auth")
+    conn.close()
+  EOT
 
   # Same router pattern as OpenBao's (openbao.tf): http redirects to https.
   mlflow_labels = [
@@ -46,7 +85,13 @@ locals {
     "traefik.http.routers.mlflow.rule=Host(`${local.mlflow_host}`)",
     "traefik.http.routers.mlflow.entrypoints=websecure",
     "traefik.http.routers.mlflow.tls.certresolver=letsencrypt",
+    "traefik.http.routers.mlflow.middlewares=mlflow-ratelimit",
     "traefik.http.routers.mlflow.service=mlflow",
+    # Per client IP: 100 requests a second on average, bursts of 500. Generous, since a training script
+    # logs a metric per request and the UI loads dozens at once. It slows password guessing; it doesn't
+    # stop it, so passwords must be long and random (docs/mlflow.md).
+    "traefik.http.middlewares.mlflow-ratelimit.ratelimit.average=100",
+    "traefik.http.middlewares.mlflow-ratelimit.ratelimit.burst=500",
   ]
 }
 
@@ -94,7 +139,7 @@ resource "dokploy_vault_provider" "mlflow" {
 
 resource "dokploy_compose" "mlflow" {
   name            = "mlflow"
-  description     = "MLflow, at https://${local.mlflow_host} (no sign-in yet)"
+  description     = "MLflow, at https://${local.mlflow_host}"
   environment_id  = dokploy_project.mlflow.production_environment_id
   compose_type    = "docker-compose"
   app_name_prefix = "mlflow"
@@ -125,9 +170,18 @@ resource "dokploy_compose" "mlflow" {
         mlflow = {
           image   = local.mlflow_image
           restart = "unless-stopped"
-          # `db upgrade` creates the tables in an empty database and migrates an older one, then the server
-          # starts, configured by the environment.
-          command = ["sh", "-c", "mlflow db upgrade \"$$MLFLOW_BACKEND_STORE_URI\" && exec mlflow server"]
+          # Creates mlflow_auth if missing. `db upgrade` creates the tables in an empty database and
+          # migrates an older one. Then the server starts with sign-in, which creates or migrates
+          # mlflow_auth's tables, and `admin` if there are no users.
+          command = ["sh", "-c", join(" && ", [
+            "python /etc/mlflow/create_auth_db.py",
+            "mlflow db upgrade \"$$MLFLOW_BACKEND_STORE_URI\"",
+            "exec mlflow server --app-name basic-auth",
+          ])]
+          configs = [
+            { source = "auth_ini", target = "/etc/mlflow/basic_auth.ini" },
+            { source = "create_auth_db", target = "/etc/mlflow/create_auth_db.py" },
+          ]
           environment = {
             MLFLOW_HOST                         = "0.0.0.0"
             MLFLOW_PORT                         = "5000"
@@ -138,6 +192,9 @@ resource "dokploy_compose" "mlflow" {
             AWS_ACCESS_KEY_ID                   = "$${S3_ACCESS_KEY_ID}"
             AWS_SECRET_ACCESS_KEY               = "$${S3_SECRET_ACCESS_KEY}"
             AWS_DEFAULT_REGION                  = "$${S3_REGION}"
+            MLFLOW_AUTH_CONFIG_PATH             = "/etc/mlflow/basic_auth.ini"
+            MLFLOW_AUTH_ADMIN_PASSWORD          = "$${ADMIN_PASSWORD}"
+            MLFLOW_FLASK_SERVER_SECRET_KEY      = "$${FLASK_SECRET_KEY}"
             # Without these, MLflow answers 403 to any Host but localhost, and to the UI's own POSTs.
             # localhost:5000 is for checks from inside the container.
             MLFLOW_SERVER_ALLOWED_HOSTS        = "${local.mlflow_host},localhost:5000"
@@ -154,6 +211,10 @@ resource "dokploy_compose" "mlflow" {
         "dokploy-network" = { external = true }
       }
       volumes = { "mlflow-postgres-data" = {} }
+      configs = {
+        auth_ini       = { content = local.mlflow_auth_ini }
+        create_auth_db = { content = local.mlflow_create_auth_db }
+      }
     })
   }
 
@@ -167,7 +228,9 @@ resource "dokploy_compose" "mlflow" {
 }
 
 # Like deployments' production databases: a pg_dump to the destination in core.tf, daily at 00:00 UTC,
-# the last 30 kept, at kthais-database-backups/<app_name>_postgres/.
+# the last 30 kept. Runs at kthais-database-backups/<app_name>_postgres/, users and permissions in
+# mlflow_auth/ below it: Dokploy names dumps by time only and keeps the latest 30 files of a folder, so
+# two databases in one folder would overwrite and expire each other's dumps.
 resource "dokploy_backup" "mlflow_postgres" {
   service_id            = dokploy_compose.mlflow.id
   service_type          = "compose"
@@ -177,6 +240,19 @@ resource "dokploy_backup" "mlflow_postgres" {
   database              = "mlflow"
   destination_id        = dokploy_destination.database_backups.id
   prefix                = "/"
+  cron_expression       = "0 0 * * *"
+  keep_latest_count     = 30
+}
+
+resource "dokploy_backup" "mlflow_auth_postgres" {
+  service_id            = dokploy_compose.mlflow.id
+  service_type          = "compose"
+  service_name          = "postgres"
+  compose_database_type = "postgres"
+  compose_database_user = "mlflow"
+  database              = "mlflow_auth"
+  destination_id        = dokploy_destination.database_backups.id
+  prefix                = "mlflow_auth/"
   cron_expression       = "0 0 * * *"
   keep_latest_count     = 30
 }

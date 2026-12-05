@@ -41,7 +41,8 @@ identity-service: {}
 kth-course-community: {}
 
 # MLflow (IT-36). Not a kthaisociety/deployments project: a compose in terraform/dokploy (mlflow.tf),
-# which reads its bucket's credentials from secret/mlflow/production/storage.
+# which reads its bucket's credentials from secret/mlflow/production/storage and its sign-in secrets
+# from secret/mlflow/production/database/mlflow-auth (generated in mlflow.tf here).
 mlflow:
   environments: [production]
   storage: {}
