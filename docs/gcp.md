@@ -8,7 +8,7 @@ KTHAIS uses Google Cloud for almost nothing but sign-in. An audit of the kthais.
 2026-10-11 found 42 projects and, across all of them, no machines, buckets or databases that we run.
 What we rely on is a handful of sign-in clients and one service account.
 
-The organization is being reduced to five projects:
+The organization is being reduced to six projects:
 
 | Name | ID | How it's made | What it holds |
 |---|---|---|---|
@@ -17,11 +17,12 @@ The organization is being reduced to five projects:
 | mattermost | `kthais-mattermost` | By OpenTofu | Mattermost's sign-in client |
 | lucid | `kthais-lucid` | By OpenTofu | Lucid's Gmail clients, one per environment, for "Connect Gmail". Lucid's sign-in goes through identity |
 | course-community | `kthais-course-community` | By OpenTofu | KTH Course Community's sign-in clients, one per environment. It signs people in itself, not through identity |
+| orbit | `kthais-orbit` | By OpenTofu | Orbit's sign-in clients, one per environment. It signs people in itself until it moves to identity, then the project goes |
 
 ### Why the IDs start with `kthais-`
 
-We call the projects provisioner, identity, mattermost, lucid and course-community, and those are their
-names in the console. Their IDs can't be those words:
+We call the projects provisioner, identity, mattermost, lucid, course-community and orbit, and those are
+their names in the console. Their IDs can't be those words:
 
 - **An ID has to be unique across all of Google Cloud**, not only inside our organization. Bare words
   are long gone: someone else's project is already `mattermost`.
@@ -36,9 +37,9 @@ Every project that exists today is on its way out ([Projects being retired](#pro
 
 ## What's in code
 
-`terraform/gcp` creates `kthais-identity`, `kthais-mattermost`, `kthais-lucid` and
-`kthais-course-community`: the project, its owners, the APIs it needs, and in `kthais-identity` the
-`workspace-admin` service account. The list is `local.projects` in
+`terraform/gcp` creates `kthais-identity`, `kthais-mattermost`, `kthais-lucid`,
+`kthais-course-community` and `kthais-orbit`: the project, its owners, the APIs it needs, and in
+`kthais-identity` the `workspace-admin` service account. The list is `local.projects` in
 [`projects.tf`](../terraform/gcp/projects.tf).
 
 Google also turns on about twenty APIs of its own on every new project (BigQuery, Cloud Storage, Logging,
@@ -49,7 +50,7 @@ A project's owners are exactly the members listed there, plus CI: someone made o
 by the next apply. Other roles on a project aren't touched. For mattermost the list is the two
 organization admins; [identity-service.md](identity-service.md) calls for a Google group, which has to
 exist first. Identity's owners are the two organization admins and Pavlos, Lucid's are Sam, Angelos and
-Pavlos, and Course Community's are Sam and Pavlos.
+Pavlos, Course Community's are Sam and Pavlos, and Orbit's are Sam, Sreenija and Pavlos.
 
 ## Made by hand
 
@@ -69,6 +70,8 @@ made in the console (APIs & Services → Credentials) of the project that holds 
 | `kthais-lucid` | `lucid-gmail-staging`, made 2026-11-05 | Lucid's "Connect Gmail" on staging, `https://lucid-staging.kthais.com/auth/gmail/callback` | OpenBao, `secret/lucid/staging`, as `GMAIL_CLIENT_ID` and `GMAIL_CLIENT_SECRET` |
 | `kthais-course-community` | `course-community-production`, made 2026-11-24 | KTH Course Community's sign-in on production, `https://kthcoursecommunity.kthais.com/api/auth/callback/google` | OpenBao, `secret/kth-course-community/production`, as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` |
 | `kthais-course-community` | `course-community-staging`, made 2026-11-24 | KTH Course Community's sign-in on staging, `https://kthcoursecommunity-staging.kthais.com/api/auth/callback/google`, and on a developer's own machine, `http://localhost:3000/api/auth/callback/google` (added 2026-11-28) | OpenBao, `secret/kth-course-community/staging`, as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` |
+| `kthais-orbit` | `orbit-production`, not made yet | Orbit's sign-in on production, `https://orbit.kthais.com/auth/callback` | OpenBao, `secret/orbit/production` |
+| `kthais-orbit` | `orbit-staging`, not made yet | Orbit's sign-in on staging, `https://orbit-staging.kthais.com/auth/callback` | OpenBao, `secret/orbit/staging` |
 
 When a client is made, write its name and redirect addresses here.
 
@@ -85,7 +88,13 @@ on it sign in, so it has to be published. It asks for nothing beyond sign-in (`o
 `profile`). It is an exception to "every app signs in through identity": identity only covers
 kthais.com sign-ins for now (Linear IT-53).
 
-How that screen is set up, for a rebuild (Google Auth Platform → Branding and Audience):
+Orbit gets one client per environment as well. Its consent screen is like Lucid's: audience
+**Internal**, so only kthais.com accounts can sign in, and nothing beyond sign-in (`openid`, `email`,
+`profile`). Its users are kthais.com accounts, who should sign in through identity, but Orbit's move to
+identity is on hold, so it signs people in itself for now (Linear IT-90). Once it signs in through
+identity, its clients and the project go.
+
+How Course Community's screen is set up, for a rebuild (Google Auth Platform → Branding and Audience):
 
 - **App name** `KTH Course Community`, which is what people see when they sign in.
 - **Home page** `https://kthcoursecommunity.kthais.com`, **privacy policy**
@@ -279,5 +288,6 @@ in "website" are matched by name only.
 
 **Members' own projects.** A project that exists only for Google sign-in isn't needed: the app should
 sign in through the identity service instead. An app whose users aren't kthais.com accounts, like KTH
-Course Community, gets a project in code instead (above). Projects with another purpose, and the ones
-Google makes on its own for AI Studio API keys, are decided case by case.
+Course Community, gets a project in code instead (above), and so does Orbit until it moves to identity.
+Projects with another purpose, and the ones Google makes on its own for AI Studio API keys, are decided
+case by case.
