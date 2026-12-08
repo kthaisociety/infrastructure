@@ -60,6 +60,20 @@ locals {
       owners = ["user:sam@kthais.com", "user:pavlos.spanoudakis@kthais.com"]
       apis   = []
     }
+
+    # Orbit's Google sign-in clients, one per environment. Its users are kthais.com accounts, who should
+    # sign in through identity, but Orbit's move to identity is on hold, so for now it signs people in
+    # itself, an exception to identity-service's ADR 0002 (Linear IT-90). The project goes once Orbit
+    # signs in through identity. Sign-in needs no API.
+    kthais-orbit = {
+      name = "orbit"
+      owners = [
+        "user:sam@kthais.com",
+        "user:sreenija@kthais.com",
+        "user:pavlos.spanoudakis@kthais.com",
+      ]
+      apis = []
+    }
   }
 
   project_apis = merge([
