@@ -157,8 +157,20 @@ release notes' auth section before a bump.
 
 As in [database-backups.md](database-backups.md#without-dokploy-disaster-recovery-or-into-another-database),
 with MLflow's names: the user is `mlflow`, the database `mlflow` (runs) or `mlflow_auth` (users).
-`<app_name>` is the compose's App Name (Dokploy → the compose → General). Stop `mlflow` first, so nothing
-writes:
+`<app_name>` is the compose's App Name (Dokploy → the compose → General).
+
+The dumps aren't in `<app_name>/` as on that page, but in `<app_name>_postgres/` (`mlflow`) and
+`<app_name>_postgres/mlflow_auth/` (`mlflow_auth`). With that page's credential and `s3` helper:
+
+```sh
+s3 lsf :s3:kthais-database-backups/<app_name>_postgres/              # mlflow's dumps, newest last
+s3 lsf :s3:kthais-database-backups/<app_name>_postgres/mlflow_auth/  # mlflow_auth's
+s3 copyto :s3:kthais-database-backups/<app_name>_postgres/<timestamp>.sql.gz /out/app.sql.gz              # mlflow
+s3 copyto :s3:kthais-database-backups/<app_name>_postgres/mlflow_auth/<timestamp>.sql.gz /out/app.sql.gz  # or mlflow_auth
+sudo gunzip /tmp/app.sql.gz                                          # now /tmp/app.sql
+```
+
+Then restore. Stop `mlflow` first, so nothing writes:
 
 ```sh
 sudo docker stop $(sudo docker ps -q --filter label=com.docker.compose.project=<app_name> --filter label=com.docker.compose.service=mlflow)
