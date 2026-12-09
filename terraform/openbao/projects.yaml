@@ -22,6 +22,8 @@
 
 onboarding-service: {}
 
+luma-service: {}
+
 lucid: {}
 
 # One private bucket for resumes, profile pictures, project media and logos (IT-93). A list rather than
@@ -46,3 +48,7 @@ kth-course-community: {}
 mlflow:
   environments: [production]
   storage: {}
+  
+agneta: {}
+
+orbit: {}
