@@ -70,8 +70,8 @@ made in the console (APIs & Services → Credentials) of the project that holds 
 | `kthais-lucid` | `lucid-gmail-staging`, made 2026-11-05 | Lucid's "Connect Gmail" on staging, `https://lucid-staging.kthais.com/auth/gmail/callback` | OpenBao, `secret/lucid/staging`, as `GMAIL_CLIENT_ID` and `GMAIL_CLIENT_SECRET` |
 | `kthais-course-community` | `course-community-production`, made 2026-11-24 | KTH Course Community's sign-in on production, `https://kthcoursecommunity.kthais.com/api/auth/callback/google` | OpenBao, `secret/kth-course-community/production`, as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` |
 | `kthais-course-community` | `course-community-staging`, made 2026-11-24 | KTH Course Community's sign-in on staging, `https://kthcoursecommunity-staging.kthais.com/api/auth/callback/google`, and on a developer's own machine, `http://localhost:3000/api/auth/callback/google` (added 2026-11-28) | OpenBao, `secret/kth-course-community/staging`, as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` |
-| `kthais-orbit` | `orbit-production`, not made yet | Orbit's sign-in on production, `https://orbit.kthais.com/auth/callback` | OpenBao, `secret/orbit/production` |
-| `kthais-orbit` | `orbit-staging`, not made yet | Orbit's sign-in on staging, `https://orbit-staging.kthais.com/auth/callback` | OpenBao, `secret/orbit/staging` |
+| `kthais-orbit` | `orbit-production`, made 2026-12-08 | Orbit's sign-in on production, `https://orbit.kthais.com/auth/callback` | OpenBao, `secret/orbit/production`, as `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` |
+| `kthais-orbit` | `orbit-staging`, made 2026-12-08 | Orbit's sign-in on staging, `https://orbit-staging.kthais.com/auth/callback` | OpenBao, `secret/orbit/staging`, as `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` |
 
 When a client is made, write its name and redirect addresses here.
 
