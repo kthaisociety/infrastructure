@@ -222,10 +222,9 @@ resource "dokploy_compose" "mlflow" {
   depends_on = [dokploy_vault_provider.mlflow]
 
   # Dokploy deletes a compose's volumes with it, so replacing this loses the database (tested locally,
-  # 2026-11-09). Removing it is a deliberate change of its own, after a fresh backup.
-  lifecycle {
-    prevent_destroy = true
-  }
+  # 2026-11-09). No prevent_destroy yet: if the first deploy fails, OpenTofu has to replace this, and
+  # prevent_destroy would fail every plan of this root, OpenBao's included. Add it once MLflow runs,
+  # before anyone logs to it.
 }
 
 # Like deployments' production databases: a pg_dump to the destination in core.tf, daily at 00:00 UTC,
