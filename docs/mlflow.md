@@ -187,7 +187,9 @@ restoring only `mlflow` can leave grants for experiments that no longer exist, w
 ## Things to know
 
 - **Deleting or replacing the compose deletes both databases.** Dokploy removes a compose's volumes with
-  it. `prevent_destroy` makes the plan refuse; never work around it without fresh dumps.
+  it. Nothing stops a plan from doing that yet: `prevent_destroy` goes on the compose once MLflow runs,
+  before anyone logs to it (`mlflow.tf` says why). Until then, check every plan for it; after that, never
+  work around it without fresh dumps.
 - **Postgres has no password.** It's on the compose's own network only, where just `mlflow` can reach it.
   Keep it off `dokploy-network`.
 - **What the sign-in doesn't do.** No single sign-on, no MFA, no lockout after wrong passwords, and
