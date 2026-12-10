@@ -120,7 +120,8 @@ resource "dokploy_project" "mlflow" {
 }
 
 # Lets the compose resolve ${{vault.mlflow-production.…}}. The token's policy,
-# dokploy-project-mlflow-production, reads secret/mlflow/production and what's under it, nothing else.
+# dokploy-project-mlflow-production (modules/project-secrets), reads secret/mlflow/production, its
+# database/* and storage secrets, and the shared store secret/shared/production.
 resource "dokploy_vault_provider" "mlflow" {
   name = local.mlflow_provider_name
 

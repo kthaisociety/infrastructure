@@ -20,7 +20,8 @@ until the identity service (IT-5).
 
 ## For researchers
 
-Ask an MLflow admin for an account. You get your password once, through a password manager.
+Ask an MLflow admin for an account. They send you a password privately; change it when you first sign in
+(below).
 
 ```sh
 pip install mlflow
@@ -71,8 +72,8 @@ Use it only to manage users, never to log runs. Users are managed in the UI: sig
 `https://mlflow.kthais.com/#/admin`, which lists every user.
 
 - **Onboarding:** **Create User**. The username is their kthais.com email, all lowercase; MLflow doesn't
-  check this, so get it right. Generate the password in a password manager (32 random characters) and
-  send it through it, never in Slack or email.
+  check this, so get it right. Generate a random password (32 characters), send it to them privately, and
+  have them change it at `#/account` when they first sign in.
 - **Offboarding:** when someone leaves KTHAIS or the research team, select them and **Delete users**.
   Nothing does this automatically: compare the list with the member list each semester. Their
   experiments and runs stay; other users can read them, and an admin can still change them.
