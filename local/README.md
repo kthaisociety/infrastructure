@@ -18,7 +18,8 @@ checkout of [kthaisociety/deployments](https://github.com/kthaisociety/deploymen
   added on its own). Production is amd64, and apps' images are often published for amd64 only (lucid's
   are). It needs Docker Desktop's "Use Rosetta for x86_64/amd64 emulation" setting, on by default.
   CPU-heavy work is slower, and a local failure can come from the emulation rather than from the change
-  being tested. If you ran `up` before this was added, start over: `destroy`, then `up`.
+  being tested. If you ran `up` before this was added, start over: `destroy`, then `up`. `stop` and
+  `start` don't work there yet (see [Known behaviour](#known-behaviour)): use `destroy`, then `up`.
 - **Windows:** clone both repos inside WSL, with WSL's Git, and run it there. A checkout made with Windows
   Git can have CRLF line endings (`core.autocrlf`), and the scripts then fail with `bad interpreter` or
   `$'\r': command not found`. `local/.gitattributes` keeps `local/` LF in new checkouts either way.
@@ -89,7 +90,7 @@ production, and its app finds them at `secret/<project>/<env>/storage` with `S3_
 | `bao <args>` | The OpenBao CLI in its container, as root |
 | `tofu <root> <args>` | Any tofu command in `infrastructure/dokploy`, `infrastructure/openbao` or `deployments` |
 | `s3 <rclone args>` | rclone against the object storage stand-in, as the remote `s3:` |
-| `stop`, `start` | Stop or start the server, keeping everything (it also restarts with Docker Desktop) |
+| `stop`, `start` | Stop or start the server, keeping everything (it also restarts with Docker Desktop). Not on Apple silicon yet |
 | `destroy` | Deletes the server, its volumes and `.state` (asks first) |
 
 ## How it maps to production
@@ -132,6 +133,10 @@ The local pipeline copies this repo without `local/`, so none of it reaches the 
   (macOS 15 and 26, its bash 3.2 and LibreSSL), both natively as arm64 and as amd64 under Rosetta. The
   setup has the Dokploy provider's two workarounds for nested Docker (DNS round-robin; retrying sign-in
   until Dokploy's auth is ready).
+- **`stop` and `start` on Apple silicon.** The server stops cleanly, but after `start` its Docker Engine
+  freezes about 30 s later, while swarm brings the database tasks back, and `start` fails with the
+  `docker logs` hint. It works on WSL. Until it's fixed, use `destroy`, then `up`, which starts from
+  nothing: local apps and their data are gone.
 - **The first `terraform/openbao` apply on a brand-new OpenBao fails** with "Upgrading from
   non-versioned to versioned data": its writes come right after `vault_mount.secret` is created. `up`
   expects it and applies once more, only for that error. Production would hit the same thing when
