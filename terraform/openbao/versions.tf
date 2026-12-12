@@ -6,6 +6,11 @@ terraform {
       source  = "hashicorp/vault"
       version = "~> 5.0"
     }
+    # MLflow's sign-in secrets (mlflow.tf): ephemeral random_password needs 3.7 or later.
+    random = {
+      source  = "hashicorp/random"
+      version = "~> 3.7"
+    }
   }
 
   # Same bucket, credential and encryption as terraform/glesys (see its versions.tf).
