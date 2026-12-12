@@ -1,0 +1,8 @@
+# Apple silicon only: kthais-local adds this to compose.yaml when `uname -sm` is "Darwin arm64". The
+# server runs as amd64, under Docker Desktop's Rosetta, like production's amd64 VPS. Apps' images are
+# often published for amd64 only, and Dokploy pulls an image for the server's platform: on an arm64
+# server, their deploys fail with "no matching manifest for linux/arm64/v8". arm64 Linux machines aren't
+# emulated: their server stays arm64.
+services:
+  server:
+    platform: linux/amd64
