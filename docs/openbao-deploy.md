@@ -345,7 +345,10 @@ may take a minute while Traefik gets the certificate.
 
 **On a fresh host** (disaster recovery, or anything that starts with an empty data volume), the defaults
 are now wrong: apply with `-var openbao_initialized=false -var openbao_public=false` first, and only drop
-those once OpenBao is initialized or restored. See plan, "Disaster recovery".
+those once OpenBao is initialized or restored. Target core and OpenBao only
+(`-target=dokploy_destination.database_backups -target=dokploy_compose.openbao`): MLflow's vault
+provider (`mlflow.tf`) needs OpenBao running and `terraform/openbao` applied. See plan, "Disaster
+recovery".
 
 ### C2. Check the route and every block
 From a laptop:

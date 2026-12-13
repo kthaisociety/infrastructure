@@ -30,3 +30,11 @@ data "terraform_remote_state" "glesys" {
     path = "/workspace/local/.state/tofu/glesys.tfstate"
   }
 }
+
+# terraform/openbao's state, for MLflow's provider token (mlflow.tf): the local one.
+data "terraform_remote_state" "openbao" {
+  backend = "local"
+  config = {
+    path = "/workspace/local/.state/tofu/infrastructure-openbao.tfstate"
+  }
+}
