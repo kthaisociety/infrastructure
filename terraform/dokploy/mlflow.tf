@@ -26,6 +26,11 @@ locals {
   mlflow_image          = "ghcr.io/mlflow/mlflow:v3.18.0-full@sha256:a8459ca08b1e8a0dc287b4e226d4f2338f56052d7e2d333a4aa5891be0670919"
   mlflow_postgres_image = "postgres:17-alpine"
 
+  # Postgres's name on the compose's own network. Not the service name, `postgres`: the mlflow container is
+  # also on dokploy-network, and Docker's DNS answers from either, so anything called `postgres` there could
+  # take its place.
+  mlflow_postgres_host = "mlflow-postgres"
+
   # Named as in terraform/openbao (modules/project-secrets): <project>-<environment>.
   mlflow_provider_name = "mlflow-production"
   # Empty in a PR's plan until the apply has added mlflow to terraform/openbao, which runs before this
@@ -51,7 +56,7 @@ locals {
   mlflow_auth_ini = <<-EOT
     [mlflow]
     default_permission = READ
-    database_uri = postgresql://mlflow@postgres:5432/mlflow_auth
+    database_uri = postgresql://mlflow@${local.mlflow_postgres_host}:5432/mlflow_auth
     admin_username = admin
     authorization_function = mlflow.server.auth:authenticate_request_basic_auth
     auth_cache_ttl_seconds = 60
@@ -62,7 +67,7 @@ locals {
   mlflow_create_auth_db = <<-EOT
     import psycopg2
 
-    conn = psycopg2.connect("postgresql://mlflow@postgres:5432/mlflow")
+    conn = psycopg2.connect("postgresql://mlflow@${local.mlflow_postgres_host}:5432/mlflow")
     conn.autocommit = True
     with conn.cursor() as cur:
         cur.execute("SELECT 1 FROM pg_database WHERE datname = 'mlflow_auth'")
@@ -159,7 +164,7 @@ resource "dokploy_compose" "mlflow" {
             POSTGRES_HOST_AUTH_METHOD = "trust"
           }
           volumes  = ["mlflow-postgres-data:/var/lib/postgresql/data"]
-          networks = ["mlflow"]
+          networks = { mlflow = { aliases = [local.mlflow_postgres_host] } }
           healthcheck = {
             test     = ["CMD", "pg_isready", "-U", "mlflow", "-d", "mlflow"]
             interval = "10s"
@@ -186,7 +191,7 @@ resource "dokploy_compose" "mlflow" {
           environment = {
             MLFLOW_HOST                         = "0.0.0.0"
             MLFLOW_PORT                         = "5000"
-            MLFLOW_BACKEND_STORE_URI            = "postgresql://mlflow@postgres:5432/mlflow"
+            MLFLOW_BACKEND_STORE_URI            = "postgresql://mlflow@${local.mlflow_postgres_host}:5432/mlflow"
             MLFLOW_ARTIFACTS_DESTINATION        = "s3://$${S3_BUCKET}"
             MLFLOW_S3_ENDPOINT_URL              = "$${S3_ENDPOINT}"
             MLFLOW_BOTO_CLIENT_ADDRESSING_STYLE = "path"
