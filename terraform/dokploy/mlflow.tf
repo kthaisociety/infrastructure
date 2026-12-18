@@ -233,9 +233,9 @@ resource "dokploy_compose" "mlflow" {
 }
 
 # Like deployments' production databases: a pg_dump to the destination in core.tf, daily at 00:00 UTC,
-# the last 30 kept. Runs at kthais-database-backups/<app_name>_postgres/, users and permissions in
-# mlflow_auth/ below it: Dokploy names dumps by time only and keeps the latest 30 files of a folder, so
-# two databases in one folder would overwrite and expire each other's dumps.
+# the last 30 kept. Each database has its own folder in kthais-database-backups/<app_name>_postgres/:
+# Dokploy names dumps by time only and keeps the latest 30 entries of a folder, so two databases in one
+# folder would overwrite and expire each other's dumps, and a folder inside another counts as a dump.
 resource "dokploy_backup" "mlflow_postgres" {
   service_id            = dokploy_compose.mlflow.id
   service_type          = "compose"
@@ -244,7 +244,7 @@ resource "dokploy_backup" "mlflow_postgres" {
   compose_database_user = "mlflow"
   database              = "mlflow"
   destination_id        = dokploy_destination.database_backups.id
-  prefix                = "/"
+  prefix                = "mlflow/"
   cron_expression       = "0 0 * * *"
   keep_latest_count     = 30
 }

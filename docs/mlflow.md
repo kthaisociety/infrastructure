@@ -97,8 +97,7 @@ OpenBao is stale; say so where the team keeps such notes.
    - Add yourself (Users, above), then run the snippet above from a laptop: the run and its artifact show
      in the UI, and the artifact is in the bucket.
    - The compose → Backups → **Run Manual Backup** on both: dumps arrive in
-     `kthais-database-backups/<app_name>_postgres/` (`mlflow`) and `…_postgres/mlflow_auth/`
-     (`mlflow_auth`).
+     `kthais-database-backups/<app_name>_postgres/mlflow/` and `…_postgres/mlflow_auth/`.
    - The sign-in test passes (next section).
 
 ## Checking the sign-in
@@ -160,13 +159,14 @@ As in [database-backups.md](database-backups.md#without-dokploy-disaster-recover
 with MLflow's names: the user is `mlflow`, the database `mlflow` (runs) or `mlflow_auth` (users).
 `<app_name>` is the compose's App Name (Dokploy → the compose → General).
 
-The dumps aren't in `<app_name>/` as on that page, but in `<app_name>_postgres/` (`mlflow`) and
-`<app_name>_postgres/mlflow_auth/` (`mlflow_auth`). With that page's credential and `s3` helper:
+The dumps aren't in `<app_name>/` as on that page, but in a folder per database,
+`<app_name>_postgres/mlflow/` and `<app_name>_postgres/mlflow_auth/`. With that page's credential and
+`s3` helper:
 
 ```sh
-s3 lsf :s3:kthais-database-backups/<app_name>_postgres/              # mlflow's dumps, newest last
+s3 lsf :s3:kthais-database-backups/<app_name>_postgres/mlflow/       # mlflow's dumps, newest last
 s3 lsf :s3:kthais-database-backups/<app_name>_postgres/mlflow_auth/  # mlflow_auth's
-s3 copyto :s3:kthais-database-backups/<app_name>_postgres/<timestamp>.sql.gz /out/app.sql.gz              # mlflow
+s3 copyto :s3:kthais-database-backups/<app_name>_postgres/mlflow/<timestamp>.sql.gz /out/app.sql.gz       # mlflow
 s3 copyto :s3:kthais-database-backups/<app_name>_postgres/mlflow_auth/<timestamp>.sql.gz /out/app.sql.gz  # or mlflow_auth
 sudo gunzip /tmp/app.sql.gz                                          # now /tmp/app.sql
 ```
