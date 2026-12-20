@@ -2,7 +2,7 @@
 # infrastructure's tofu.yml, locally: its PR checks (fmt, openbao-validate), then the applies in the order
 # main runs them, glesys → openbao → dokploy. glesys is the stand-in in mock/glesys; gcp has no local side.
 #   infrastructure.sh apply | plan
-#   infrastructure.sh apply-dokploy [tofu args]   only terraform/dokploy (OpenBao's first deploy)
+#   infrastructure.sh apply-dokploy [tofu args]   only core and OpenBao in terraform/dokploy (OpenBao's first deploy)
 source "$(dirname "$0")/lib.sh"
 
 cmd=${1:-apply}
@@ -43,7 +43,9 @@ case $cmd in
   apply-dokploy)
     add_overrides infrastructure
     glesys apply -auto-approve # the stand-in's outputs, which dokploy reads (database backups)
-    root dokploy apply -auto-approve "$@"
+    # Core and OpenBao only, as docs/plan.md's "Disaster recovery" applies a fresh host: the rest of
+    # the root (MLflow's vault provider) needs terraform/openbao applied, which comes after.
+    root dokploy apply -auto-approve -target=dokploy_destination.database_backups -target=dokploy_compose.openbao "$@"
     ;;
   *)
     echo "usage: infrastructure.sh apply | plan | apply-dokploy [tofu args]" >&2
