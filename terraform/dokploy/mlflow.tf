@@ -176,6 +176,9 @@ resource "dokploy_compose" "mlflow" {
         mlflow = {
           image   = local.mlflow_image
           restart = "unless-stopped"
+          # The host is shared with every other app. Past this, the kernel kills a process in this container
+          # instead of one anywhere on the host. Measured use: docs/mlflow.md, "Memory".
+          mem_limit = "1536m"
           # Creates mlflow_auth if missing. `db upgrade` creates the tables in an empty database and
           # migrates an older one. Then the server starts with sign-in, which creates or migrates
           # mlflow_auth's tables, and `admin` if there are no users.
@@ -205,6 +208,11 @@ resource "dokploy_compose" "mlflow" {
             # localhost:5000 is for checks from inside the container.
             MLFLOW_SERVER_ALLOWED_HOSTS        = "${local.mlflow_host},localhost:5000"
             MLFLOW_SERVER_CORS_ALLOWED_ORIGINS = "https://${local.mlflow_host}"
+            # Memory: every process holds about 200 MB, idle or not. By default MLflow runs 4 web workers and
+            # 9 processes for server-side GenAI jobs (automatic scoring, prompt optimization, issue
+            # detection), which no research project needs so far. Tracking doesn't use them. docs/mlflow.md.
+            MLFLOW_WORKERS                     = "2"
+            MLFLOW_SERVER_ENABLE_JOB_EXECUTION = "false"
           }
           depends_on = { postgres = { condition = "service_healthy" } }
           networks   = ["mlflow", "dokploy-network"]

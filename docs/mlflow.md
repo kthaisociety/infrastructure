@@ -184,6 +184,28 @@ sudo docker exec "$DB" pg_restore -U mlflow -d <mlflow or mlflow_auth> --no-owne
 Then Deploy the compose again. Restoring only `mlflow_auth` brings back users and grants as they were;
 restoring only `mlflow` can leave grants for experiments that no longer exist, which is harmless.
 
+## Memory
+
+MLflow shares the Dokploy host with every other app, so `terraform/dokploy/mlflow.tf` keeps it small: two
+web workers instead of four (`MLFLOW_WORKERS`), no server-side GenAI jobs
+(`MLFLOW_SERVER_ENABLE_JOB_EXECUTION = "false"`), and a limit of 1.5 GB on the container (`mem_limit`).
+Memory used by MLflow's programs, measured locally on 2026-12-20 (arm64, MLflow 3.18.0):
+
+| | MLflow's defaults | These settings |
+|---|---|---|
+| Idle | 2.5 GB | 0.6 GB |
+| After 24 runs | 2.7 GB | 0.75 GB |
+| After 750 runs, 16 at a time | not measured | 1.2 GB, where it levels off |
+
+Postgres comes on top: 0.1 to 0.25 GB.
+
+- **Past the limit**, the kernel kills a process in MLflow's container, not another app's. Requests it was
+  handling fail. If it happens, raise the limit, after checking that the host has room.
+- **Without the jobs**, these answer with an error that names the setting: automatic scoring of new traces,
+  and evaluations, prompt optimization and issue detection started from the UI. `mlflow.genai.evaluate()` in
+  a script still works, since it runs on the researcher's machine. Turning the jobs on starts nine more
+  processes, about 1.6 GB, so raise the limit with it.
+
 ## Things to know
 
 - **Deleting or replacing the compose deletes both databases.** Dokploy removes a compose's volumes with
