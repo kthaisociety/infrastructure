@@ -35,10 +35,12 @@ variable "state_passphrase" {
   sensitive = true
 }
 
+# The key of local-s3, where OpenBao's snapshots go locally (terraform/dokploy's snapshots.tf), to the
+# bucket made below.
 output "openbao_snapshots" {
   value = {
-    access_key = "local-not-a-key"
-    secret_key = "local-not-a-secret"
+    access_key = local.s3_access_key
+    secret_key = local.s3_secret_key
   }
   sensitive = true
 }
@@ -73,12 +75,16 @@ locals {
   ]...)
   storage_buckets = merge([for k, s in local.storage : { for b in values(s.buckets) : b => k }]...)
 
+  # Not apps' storage, made here the same way: terraform/dokploy's snapshots.tf's bucket. On GleSYS it's
+  # made by hand, with Object Lock, which local-s3 doesn't have.
+  buckets = merge(local.storage_buckets, { "kthais-openbao-snapshots" = "openbao-snapshots" })
+
   s3_access_key = trimspace(file("/workspace/local/.state/s3-access-key"))
   s3_secret_key = trimspace(file("/workspace/local/.state/s3-secret-key"))
 }
 
 resource "terraform_data" "bucket" {
-  for_each = local.storage_buckets
+  for_each = local.buckets
   input    = each.key
 
   # 200: created; 409: it's there already.

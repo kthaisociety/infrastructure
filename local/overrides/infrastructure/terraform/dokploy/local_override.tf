@@ -30,3 +30,19 @@ data "terraform_remote_state" "glesys" {
     path = "/workspace/local/.state/tofu/glesys.tfstate"
   }
 }
+
+# terraform/openbao's state, for the infrastructure project's provider token (snapshots.tf).
+data "terraform_remote_state" "openbao" {
+  backend = "local"
+  config = {
+    path = "/workspace/local/.state/tofu/infrastructure-openbao.tfstate"
+  }
+  defaults = {
+    dokploy_providers = {}
+  }
+}
+
+# OpenBao's snapshots go to local-s3, to the bucket mock/glesys makes there.
+locals {
+  openbao_snapshots_endpoint = "http://local-s3:9000"
+}

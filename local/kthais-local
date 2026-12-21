@@ -264,7 +264,8 @@ EOF
   auth_enabled userpass || bao_exec auth enable userpass </dev/null
 
   say "OpenBao on dokploy-network and routed (runbook C1)"
-  job infrastructure apply-dokploy
+  # terraform/openbao hasn't applied yet, so there's no state of it for snapshots.tf to read.
+  job infrastructure apply-dokploy -var openbao_configured=false
 
   # On a brand-new OpenBao, writes that come right after the `secret` mount is created fail while the
   # mount upgrades itself to KV v2 ("Upgrading from non-versioned to versioned data"). Production would
