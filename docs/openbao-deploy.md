@@ -152,7 +152,7 @@ _Written 2026-10-01 (in the same PR as this runbook)._ New root module. Files an
 - `local.openbao_labels` (used from Part C on). Four routers on `Host(\`bao.kthais.com\`)`:
   - `bao-web`: entrypoint `web`, middleware `redirect-to-https@file`.
   - `bao`: entrypoint `websecure`, `tls.certresolver=letsencrypt`, middleware `bao-ratelimit`
-    (`ratelimit.average=20`, `ratelimit.burst=40`), service port `8200`.
+    (`ratelimit.average=20`, `ratelimit.burst=70`; 40 at first, raised for CI in IT-149), service port `8200`.
   - `bao-blocked`: entrypoint `websecure`, TLS as above, higher `priority`, rule
     `Host(...) && (PathPrefix(\`/v1/auth/userpass\`) || PathPrefix(\`/v1/sys/generate-root\`) ||
     PathPrefix(\`/v1/sys/rekey\`) || PathPrefix(\`/v1/sys/rotate/recovery\`) || PathPrefix(\`/v1/sys/init\`))`,

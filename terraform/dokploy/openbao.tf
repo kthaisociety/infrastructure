@@ -80,8 +80,13 @@ locals {
     "traefik.http.routers.bao.tls.certresolver=letsencrypt",
     "traefik.http.routers.bao.middlewares=bao-ratelimit",
     "traefik.http.routers.bao.service=bao",
+    # Per client IP. Sized for CI, the heaviest client: terraform/openbao's refresh reads every project's
+    # paths, tokens and policies from one runner, ~90 resources in ~4 s at 10 in parallel (2026-12-21,
+    # peaking at 42 in one second). A burst of 40 failed it with 429s; 70 plus 20/s leaves room for about
+    # 150 requests in those 4 s. Each project adds ~8 resources: raise the burst again if openbao-apply
+    # starts failing with 429s. Still stops a flood, and every request needs a token anyway.
     "traefik.http.middlewares.bao-ratelimit.ratelimit.average=20",
-    "traefik.http.middlewares.bao-ratelimit.ratelimit.burst=40",
+    "traefik.http.middlewares.bao-ratelimit.ratelimit.burst=70",
 
     # Higher priority than `bao`, so these paths never reach OpenBao. An allowlist that allows nothing.
     "traefik.http.routers.bao-blocked.rule=${local.openbao_blocked_rule}",
