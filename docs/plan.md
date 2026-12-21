@@ -633,6 +633,15 @@ Exact commands for all of it: [openbao-deploy.md](openbao-deploy.md).
 From then on, the normal order holds: nothing in `openbao` depends on something `dokploy` creates later
 in the same run.
 
+**After a disaster** (a fresh Dokploy, OpenBao's data gone), CI does the first pass itself: run `tofu`
+by hand (Actions → tofu → Run workflow) with **bootstrap** ticked. It skips `openbao`, which can't plan
+with no OpenBao, and applies `dokploy` with `openbao_initialized` and `openbao_public` false: OpenBao
+deployed, off `dokploy-network` and unrouted. It refuses to run if `bao.kthais.com` answers as an
+initialized OpenBao, so it can't take the live one down by mistake. Then, inside the container,
+`bao operator init` for a throwaway root token and a restore of the newest snapshot, which brings back the
+original recovery keys, CI's login and the admins. Then run `tofu` by hand again without bootstrap:
+`openbao`, then `dokploy` with OpenBao back on the network and routed.
+
 ## Repo layout
 
 ```

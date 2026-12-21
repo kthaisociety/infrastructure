@@ -19,6 +19,15 @@ on:
   schedule:
     - cron: "17 4 * * 1"
   workflow_dispatch:
+    inputs:
+      bootstrap:
+        # Disaster recovery on a fresh Dokploy, before there's an OpenBao (docs/plan.md, "Bootstrap
+        # order"). terraform/openbao can't plan without a live OpenBao, so it's skipped, and
+        # terraform/dokploy deploys OpenBao kept off dokploy-network and unrouted until it's been
+        # initialized or restored by hand. Then run again without this.
+        description: "Bootstrap: deploy a private OpenBao on a fresh Dokploy, skip terraform/openbao"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -188,7 +197,11 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
   dokploy-apply:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # On a push to main after openbao-apply, and on a manual run: after openbao-apply, or alone when
+    # bootstrapping (openbao-apply is skipped then, which doesn't block this one; a failed one does).
+    if: >-
+      !cancelled() && !contains(needs.*.result, 'failure') && github.ref == 'refs/heads/main' &&
+      contains(fromJSON('["push", "workflow_dispatch"]'), github.event_name)
     needs: openbao-apply
     runs-on: ubuntu-latest
     environment: production
@@ -202,7 +215,25 @@ jobs:
       AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
       TF_VAR_state_passphrase: ${{ secrets.TF_VAR_state_passphrase }}
       DOKPLOY_API_KEY: ${{ secrets.DOKPLOY_API_KEY }}
+      # Bootstrap: OpenBao off dokploy-network and unrouted (variables.tf). Otherwise the defaults.
+      TF_VAR_openbao_initialized: ${{ inputs.bootstrap && 'false' || 'true' }}
+      TF_VAR_openbao_public: ${{ inputs.bootstrap && 'false' || 'true' }}
     steps:
+      # Bootstrapping against a live OpenBao would take it off the network and its route down. Refuse
+      # when bao.kthais.com answers as an initialized OpenBao: sys/health is 200 (active), 429 (standby),
+      # 472/473 (DR/performance standby) or 503 (sealed). 501 (not initialized) and no OpenBao at all
+      # (no answer, Traefik's 404, a 502) are what a fresh host looks like.
+      - name: Bootstrap only on a fresh host
+        if: inputs.bootstrap
+        run: |
+          code=$(curl -s -o /dev/null -m 10 -w '%{http_code}' https://bao.kthais.com/v1/sys/health || true)
+          echo "bao.kthais.com/v1/sys/health: HTTP $code"
+          case $code in
+            200 | 429 | 472 | 473 | 503)
+              echo "::error::bao.kthais.com is an initialized OpenBao. Bootstrap is for a fresh host only."
+              exit 1
+              ;;
+          esac
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
         with:
@@ -286,9 +317,11 @@ jobs:
   openbao-apply:
     # On a push to main after glesys-apply, and alone on the weekly schedule or a manual run (glesys-apply
     # is skipped then, which doesn't block this one; a failed one does).
+    # Not when bootstrapping: there's no OpenBao to plan against yet.
     if: >-
       !cancelled() && !contains(needs.*.result, 'failure') && github.ref == 'refs/heads/main' &&
-      contains(fromJSON('["push", "schedule", "workflow_dispatch"]'), github.event_name)
+      contains(fromJSON('["push", "schedule", "workflow_dispatch"]'), github.event_name) &&
+      !inputs.bootstrap
     needs: glesys-apply
     runs-on: ubuntu-latest
     environment: production
