@@ -1,5 +1,5 @@
 # What the snapshot compose (runbook E2) needs, at secret/infrastructure/production: a token that can take
-# Raft snapshots, and the GleSYS credential for the openbao-snapshots bucket. Only OpenTofu writes this
+# Raft snapshots, and the GleSYS credential for the kthais-openbao-snapshots bucket. Only OpenTofu writes this
 # path; infra-admin can't read it. The infrastructure project's Dokploy provider reads it.
 
 data "terraform_remote_state" "glesys" {

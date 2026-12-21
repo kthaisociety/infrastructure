@@ -30,7 +30,8 @@ resource "glesys_objectstorage_instance" "openbao_snapshots" {
   }
 }
 
-# Used by OpenBao's snapshot sidecar, which also creates its bucket if missing.
+# Used by OpenBao's snapshot upload (terraform/dokploy/snapshots.tf), into the kthais-openbao-snapshots
+# bucket, made by hand with Object Lock (docs/openbao-snapshots.md).
 resource "glesys_objectstorage_credential" "openbao_snapshots" {
   instanceid  = glesys_objectstorage_instance.openbao_snapshots.id
   description = "openbao snapshot sidecar"

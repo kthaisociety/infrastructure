@@ -590,6 +590,9 @@ In `terraform/dokploy`:
 Merge. `verify_connection` proves every token works from Dokploy's server over `dokploy-network`.
 
 ### E2. The PR: snapshots
+_Built 2026-12 as `terraform/dokploy/snapshots.tf`, with the bucket made by hand with Object Lock first.
+[openbao-snapshots.md](openbao-snapshots.md) describes what was built; the plan below is the original._
+
 In `openbao.tf`, `dokploy_compose.openbao_snapshots` in the infrastructure project, two services sharing
 a volume `snapshots`, both on `dokploy-network`:
 - `snapshot`: `openbao/openbao:2.7.0`, loop: every 6 hours,

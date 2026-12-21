@@ -18,3 +18,12 @@ variable "openbao_public" {
   type        = bool
   default     = true
 }
+
+variable "openbao_configured" {
+  # False only in the very first build's early passes, before terraform/openbao has ever applied: there's
+  # no terraform/openbao state to read then, and reading a missing state is an error. A disaster recovery
+  # still has that state (it's in GleSYS), so it never needs this.
+  description = "terraform/openbao has applied at least once, so snapshots.tf can read its state."
+  type        = bool
+  default     = true
+}

@@ -136,7 +136,7 @@ in the foundation depends on GCP, so there's no GCP project, billing account or 
   imported; credentials can't, so existing ones get replaced by OpenTofu-managed ones and then deleted.
   Credential secret keys end up in state; state is encrypted.
 - **Buckets** aren't in the GleSYS API. The state bucket is created by hand (it must exist before
-  `tofu init`); the snapshot job creates its own bucket if missing; the backups bucket exists. Apps'
+  `tofu init`); the snapshots bucket is made by hand with Object Lock ([openbao-snapshots.md](openbao-snapshots.md)); the backups bucket exists. Apps'
   buckets are created through the S3 API by the `aminueza/minio` provider, one configuration per
   instance, with a credential of OpenTofu's own in that instance (`terraform/glesys/storage.tf`). Bucket
   names are global across GleSYS.
@@ -230,7 +230,8 @@ temporary config change ([openbao-recovery.md](openbao-recovery.md)).
 ### OpenBao snapshots: their own compose, credentials from OpenBao
 A second `dokploy_compose`, `openbao-snapshots`: a small container that runs
 `bao operator raft snapshot save` on a cron and uploads the file to the `openbao-snapshots` GleSYS
-instance, creating the bucket if missing.
+instance's `kthais-openbao-snapshots` bucket, made by hand with Object Lock. Built in
+`terraform/dokploy/snapshots.tf`; how it works and how to restore: [openbao-snapshots.md](openbao-snapshots.md).
 
 - **Its credentials come from OpenBao, not from state.** `terraform/openbao` reads the GleSYS credential
   from `terraform/glesys`'s state, creates a periodic token that can only read
@@ -241,8 +242,8 @@ instance, creating the bucket if missing.
   `infrastructure-production` provider exists. Kept apart, OpenBao itself deploys with nothing to resolve,
   which is what the bootstrap order and disaster recovery need.
 - Snapshots are encrypted by OpenBao; restoring one on a fresh host auto-unseals with the same static key.
-- The GleSYS credential can also read and delete snapshots, since GleSYS can't scope it. Bucket
-  versioning, if GleSYS supports it on that instance, limits the damage.
+- The GleSYS credential can also read and delete snapshots, since GleSYS can't scope it. The bucket's
+  Object Lock (Compliance, 14 days) keeps the last two weeks of snapshots regardless.
 
 ### Apps consume secrets through Dokploy's built-in secrets provider
 Dokploy has a native HashiCorp Vault / OpenBao provider
