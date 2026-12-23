@@ -633,6 +633,25 @@ Exact commands for all of it: [openbao-deploy.md](openbao-deploy.md).
 From then on, the normal order holds: nothing in `openbao` depends on something `dokploy` creates later
 in the same run.
 
+**After a disaster** (a fresh Dokploy, OpenBao's data gone), CI runs the passes itself, from
+Actions → tofu → Run workflow, with a **disaster recovery** stage and `confirm` set to
+`disaster-recovery`. Both stages skip `openbao`, which can't plan without a reachable OpenBao, and apply
+`dokploy` alone:
+
+1. **`1-install-private`:** OpenBao deployed off `dokploy-network` and unrouted.
+2. By hand, inside the container: `bao operator init` for a throwaway root token, then a restore of the
+   newest snapshot, which brings back the original recovery keys, CI's login and the admins
+   ([openbao-snapshots.md](openbao-snapshots.md)).
+3. **`2-turn-on-route`:** OpenBao back on `dokploy-network` and routed, so `openbao` can log in at
+   `bao.kthais.com`. Still no `openbao-snapshots` compose: the provider token in `openbao`'s state may
+   be newer than the snapshot.
+4. A normal run (stage `off`): `openbao`, which renews or re-mints the tokens, then `dokploy`, which adds
+   the vault providers and the `openbao-snapshots` compose.
+
+Moving to a new host (IT-145) is the same, with two DNS switches. Before stage 1,
+`synapse.aisociety.se` must reach the new Dokploy, or the run changes the old server. Before stage 4,
+`bao.kthais.com` must point at the new host, or `openbao` logs in to the old OpenBao.
+
 ## Repo layout
 
 ```
