@@ -74,6 +74,16 @@ locals {
       ]
       apis = []
     }
+
+    # kortslutning's Google sign-in clients (the ktha.is dashboard), one per environment. Its users are
+    # kthais.com accounts, but it isn't on identity yet, so for now it signs people in itself, an
+    # exception to identity-service's ADR 0002 (Linear IT-150). The project goes once kortslutning signs
+    # in through identity. Sign-in needs no API.
+    kthais-kortslutning = {
+      name   = "kortslutning"
+      owners = ["user:sam@kthais.com", "user:pavlos.spanoudakis@kthais.com"]
+      apis   = []
+    }
   }
 
   project_apis = merge([

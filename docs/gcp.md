@@ -8,7 +8,7 @@ KTHAIS uses Google Cloud for almost nothing but sign-in. An audit of the kthais.
 2026-10-11 found 42 projects and, across all of them, no machines, buckets or databases that we run.
 What we rely on is a handful of sign-in clients and one service account.
 
-The organization is being reduced to six projects:
+The organization is being reduced to seven projects:
 
 | Name | ID | How it's made | What it holds |
 |---|---|---|---|
@@ -18,10 +18,11 @@ The organization is being reduced to six projects:
 | lucid | `kthais-lucid` | By OpenTofu | Lucid's Gmail clients, one per environment, for "Connect Gmail". Lucid's sign-in goes through identity |
 | course-community | `kthais-course-community` | By OpenTofu | KTH Course Community's sign-in clients, one per environment. It signs people in itself, not through identity |
 | orbit | `kthais-orbit` | By OpenTofu | Orbit's sign-in clients, one per environment. It signs people in itself until it moves to identity, then the project goes |
+| kortslutning | `kthais-kortslutning` | By OpenTofu | kortslutning's sign-in clients (the `ktha.is` dashboard), one per environment. It signs people in itself until it moves to identity, then the project goes |
 
 ### Why the IDs start with `kthais-`
 
-We call the projects provisioner, identity, mattermost, lucid, course-community and orbit, and those are
+We call the projects provisioner, identity, mattermost, lucid, course-community, orbit and kortslutning, and those are
 their names in the console. Their IDs can't be those words:
 
 - **An ID has to be unique across all of Google Cloud**, not only inside our organization. Bare words
@@ -38,7 +39,7 @@ Every project that exists today is on its way out ([Projects being retired](#pro
 ## What's in code
 
 `terraform/gcp` creates `kthais-identity`, `kthais-mattermost`, `kthais-lucid`,
-`kthais-course-community` and `kthais-orbit`: the project, its owners, the APIs it needs, and in
+`kthais-course-community`, `kthais-orbit` and `kthais-kortslutning`: the project, its owners, the APIs it needs, and in
 `kthais-identity` the `workspace-admin` service account. The list is `local.projects` in
 [`projects.tf`](../terraform/gcp/projects.tf).
 
@@ -50,7 +51,7 @@ A project's owners are exactly the members listed there, plus CI: someone made o
 by the next apply. Other roles on a project aren't touched. For mattermost the list is the two
 organization admins; [identity-service.md](identity-service.md) calls for a Google group, which has to
 exist first. Identity's owners are the two organization admins and Pavlos, Lucid's are Sam, Angelos and
-Pavlos, Course Community's are Sam and Pavlos, and Orbit's are Sam, Sreenija and Pavlos.
+Pavlos, Course Community's and kortslutning's are Sam and Pavlos, and Orbit's are Sam, Sreenija and Pavlos.
 
 ## Made by hand
 
