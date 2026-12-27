@@ -80,9 +80,13 @@ locals {
     # exception to identity-service's ADR 0002 (Linear IT-150). The project goes once kortslutning signs
     # in through identity. Sign-in needs no API.
     kthais-kortslutning = {
-      name   = "kortslutning"
-      owners = ["user:sam@kthais.com", "user:pavlos.spanoudakis@kthais.com"]
-      apis   = []
+      name = "kortslutning"
+      owners = [
+        "user:sam@kthais.com",
+        "user:vilhelm@kthais.com",
+        "user:pavlos.spanoudakis@kthais.com",
+      ]
+      apis = []
     }
   }
 

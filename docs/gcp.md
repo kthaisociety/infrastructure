@@ -50,8 +50,8 @@ leaves them alone. The provisioner project has them too.
 A project's owners are exactly the members listed there, plus CI: someone made owner by hand is removed
 by the next apply. Other roles on a project aren't touched. For mattermost the list is the two
 organization admins; [identity-service.md](identity-service.md) calls for a Google group, which has to
-exist first. Identity's owners are the two organization admins and Pavlos, Lucid's are Sam, Angelos and
-Pavlos, Course Community's and kortslutning's are Sam and Pavlos, and Orbit's are Sam, Sreenija and Pavlos.
+exist first. Identity's and kortslutning's owners are the two organization admins and Pavlos, Lucid's are
+Sam, Angelos and Pavlos, Course Community's are Sam and Pavlos, and Orbit's are Sam, Sreenija and Pavlos.
 
 ## Made by hand
 
