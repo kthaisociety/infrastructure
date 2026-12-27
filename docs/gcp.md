@@ -73,6 +73,8 @@ made in the console (APIs & Services → Credentials) of the project that holds 
 | `kthais-course-community` | `course-community-staging`, made 2026-11-24 | KTH Course Community's sign-in on staging, `https://kthcoursecommunity-staging.kthais.com/api/auth/callback/google`, and on a developer's own machine, `http://localhost:3000/api/auth/callback/google` (added 2026-11-28) | OpenBao, `secret/kth-course-community/staging`, as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` |
 | `kthais-orbit` | `orbit-production`, made 2026-12-08 | Orbit's sign-in on production, `https://orbit.kthais.com/auth/callback` | OpenBao, `secret/orbit/production`, as `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` |
 | `kthais-orbit` | `orbit-staging`, made 2026-12-08 | Orbit's sign-in on staging, `https://orbit-staging.kthais.com/auth/callback` | OpenBao, `secret/orbit/staging`, as `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` |
+| `kthais-kortslutning` | `kortslutning-production`, **not made yet** | kortslutning's dashboard on production, `https://app.ktha.is/api/auth/callback/google` | OpenBao, `secret/kortslutning/production`, as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` |
+| `kthais-kortslutning` | `kortslutning-staging`, **not made yet** | kortslutning's dashboard on staging, `https://app-staging.ktha.is/api/auth/callback/google` | OpenBao, `secret/kortslutning/staging`, as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` |
 
 When a client is made, write its name and redirect addresses here.
 
@@ -94,6 +96,10 @@ Orbit gets one client per environment as well. Its consent screen is like Lucid'
 `profile`). Its users are kthais.com accounts, who should sign in through identity, but Orbit's move to
 identity is on hold, so it signs people in itself for now (Linear IT-90). Once it signs in through
 identity, its clients and the project go.
+
+kortslutning is set up like Orbit: one client per environment, audience **Internal**, nothing beyond
+sign-in. It signs people in itself until it moves to identity (Linear IT-150); then its clients and the
+project go.
 
 How Course Community's screen is set up, for a rebuild (Google Auth Platform → Branding and Audience):
 
@@ -272,7 +278,7 @@ it, then it's deleted. These are the ones something still depends on, or that be
 
 | Project | Holds | Goes when |
 |---|---|---|
-| `clean-healer-452020-n9` ("website") | Sign-in clients: `production-client` (kthais.com), `kortslutning-production` (`app.ktha.is`), `openbao` (`bao.kthais.com`), and `dev-client` (**use not known**, made 2026-09-27) | kthais.com, kortslutning and OpenBao sign in through the identity service |
+| `clean-healer-452020-n9` ("website") | Sign-in clients: `production-client` (kthais.com), `kortslutning-production` (`app.ktha.is`), `openbao` (`bao.kthais.com`), and `dev-client` (**use not known**, made 2026-09-27) | kthais.com and OpenBao sign in through the identity service, and kortslutning's hand-made app is deleted, a week after its switchover to the pipeline (IT-150). Until then a rollback needs `kortslutning-production` here; the pipeline's app uses the client of the same name in `kthais-kortslutning` |
 | `mattermost-423409` | Sign-in client `Mattermost - KTH AI Society` (`chat.aisociety.se`) | Mattermost is switched to a new client in `kthais-mattermost` |
 | `course-community-507412` ("Course Community") | Sign-in client `dev`: KTH Course Community's hand-made app, on `kthcoursecommunity-dev.kthais.com` | Course Community runs on the pipeline with its new clients in `kthais-course-community` (IT-53) |
 | `kth-course-community` | Sign-in client `Web client 1`. The deployed app doesn't use it | With `course-community-507412`, once its owner confirms nothing else uses it |
@@ -289,6 +295,6 @@ in "website" are matched by name only.
 
 **Members' own projects.** A project that exists only for Google sign-in isn't needed: the app should
 sign in through the identity service instead. An app whose users aren't kthais.com accounts, like KTH
-Course Community, gets a project in code instead (above), and so does Orbit until it moves to identity.
-Projects with another purpose, and the ones Google makes on its own for AI Studio API keys, are decided
-case by case.
+Course Community, gets a project in code instead (above), and so do Orbit and kortslutning until they
+move to identity. Projects with another purpose, and the ones Google makes on its own for AI Studio API
+keys, are decided case by case.
