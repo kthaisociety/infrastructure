@@ -73,8 +73,8 @@ made in the console (APIs & Services → Credentials) of the project that holds 
 | `kthais-course-community` | `course-community-staging`, made 2026-11-24 | KTH Course Community's sign-in on staging, `https://kthcoursecommunity-staging.kthais.com/api/auth/callback/google`, and on a developer's own machine, `http://localhost:3000/api/auth/callback/google` (added 2026-11-28) | OpenBao, `secret/kth-course-community/staging`, as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` |
 | `kthais-orbit` | `orbit-production`, made 2026-12-08 | Orbit's sign-in on production, `https://orbit.kthais.com/auth/callback` | OpenBao, `secret/orbit/production`, as `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` |
 | `kthais-orbit` | `orbit-staging`, made 2026-12-08 | Orbit's sign-in on staging, `https://orbit-staging.kthais.com/auth/callback` | OpenBao, `secret/orbit/staging`, as `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` |
-| `kthais-kortslutning` | `kortslutning-production`, **not made yet** | kortslutning's dashboard on production, `https://app.ktha.is/api/auth/callback/google` | OpenBao, `secret/kortslutning/production`, as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` |
-| `kthais-kortslutning` | `kortslutning-staging`, **not made yet** | kortslutning's dashboard on staging, `https://app-staging.ktha.is/api/auth/callback/google` | OpenBao, `secret/kortslutning/staging`, as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` |
+| `kthais-kortslutning` | `kortslutning-production` | kortslutning's dashboard on production, `https://app.ktha.is/api/auth/callback/google` | OpenBao, `secret/kortslutning/production`, as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` |
+| `kthais-kortslutning` | `kortslutning-staging` | kortslutning's dashboard on staging, `https://app-staging.ktha.is/api/auth/callback/google` | OpenBao, `secret/kortslutning/staging`, as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` |
 
 When a client is made, write its name and redirect addresses here.
 
