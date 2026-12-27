@@ -30,7 +30,7 @@ The compose has two services that share a volume:
 
 Their env holds only `${{vault.infrastructure-production.…}}` references, which Dokploy resolves when it
 deploys the compose. `terraform/dokploy` makes the provider and the compose only once OpenBao is
-initialized and `terraform/openbao` has made the provider's token, so a bootstrap deploys OpenBao alone.
+initialized and `terraform/openbao` has made the provider's token, so a disaster recovery deploys OpenBao alone.
 
 **A new snapshot token reaches the compose only on its next deploy.** The token is periodic and
 renewed by every `terraform/openbao` apply, so normally it never changes. If it's ever replaced, redeploy
@@ -76,10 +76,13 @@ snapshots survive that.
 To test a snapshot without touching the live OpenBao, use a throwaway OpenBao with no network:
 [openbao-deploy.md](openbao-deploy.md), step E3.
 
-After a disaster, on a fresh host (see [plan.md](plan.md#bootstrap-order), "After a disaster"):
+After a disaster, on a fresh host (see [plan.md](plan.md#bootstrap-order), "After a disaster"). Each
+`tofu` run is Actions → tofu → Run workflow; a disaster recovery stage also needs `confirm` set to
+`disaster-recovery`.
 
-1. Put the unseal key from 1Password on the host (openbao-deploy.md, A4).
-2. Run `tofu` by hand with **bootstrap**. OpenBao is deployed off `dokploy-network` and unrouted.
+1. Put the unseal key from 1Password on the host (openbao-deploy.md, A4). When moving to a new host,
+   point `synapse.aisociety.se` at it first.
+2. Run `tofu` with stage **`1-install-private`**. OpenBao is deployed off `dokploy-network` and unrouted.
 3. Download the newest snapshot from the bucket and copy it into the OpenBao container.
 4. Inside the container (`BAO_ADDR=http://127.0.0.1:8200`):
    - `bao operator init -recovery-shares=1 -recovery-threshold=1` gives a throwaway root token;
@@ -88,4 +91,8 @@ After a disaster, on a fresh host (see [plan.md](plan.md#bootstrap-order), "Afte
 
    `bao status` should show Sealed false. The restore brings back the original recovery keys, CI's login
    and the admins, and the throwaway root token stops working.
-5. Run `tofu` by hand again, without bootstrap.
+5. Run `tofu` with stage **`2-turn-on-route`**. OpenBao is back on `dokploy-network` and routed.
+6. When moving to a new host, point `bao.kthais.com` at it, and check that
+   `https://bao.kthais.com/v1/sys/health` answers from the new one.
+7. Run `tofu` with stage **`off`**: `terraform/openbao`, then `terraform/dokploy`, which brings back the
+   `openbao-snapshots` compose.
