@@ -74,7 +74,7 @@ made in the console (APIs & Services → Credentials) of the project that holds 
 | `kthais-orbit` | `orbit-production`, made 2026-12-08 | Orbit's sign-in on production, `https://orbit.kthais.com/auth/callback` | OpenBao, `secret/orbit/production`, as `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` |
 | `kthais-orbit` | `orbit-staging`, made 2026-12-08 | Orbit's sign-in on staging, `https://orbit-staging.kthais.com/auth/callback` | OpenBao, `secret/orbit/staging`, as `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` |
 | `kthais-kortslutning` | `kortslutning-production` | kortslutning's dashboard on production, `https://app.ktha.is/api/auth/callback/google` | OpenBao, `secret/kortslutning/production`, as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` |
-| `kthais-kortslutning` | `kortslutning-staging` | kortslutning's dashboard on staging, `https://app-staging.ktha.is/api/auth/callback/google` | OpenBao, `secret/kortslutning/staging`, as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` |
+| `kthais-kortslutning` | `kortslutning-staging` | kortslutning's dashboard on staging, `https://app-staging.ktha.is/api/auth/callback/google`, and on a developer's own machine, `http://localhost:3000/api/auth/callback/google` | OpenBao, `secret/kortslutning/staging`, as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` |
 
 When a client is made, write its name and redirect addresses here.
 
@@ -98,8 +98,8 @@ identity is on hold, so it signs people in itself for now (Linear IT-90). Once i
 identity, its clients and the project go.
 
 kortslutning is set up like Orbit: one client per environment, audience **Internal**, nothing beyond
-sign-in. It signs people in itself until it moves to identity (Linear IT-150); then its clients and the
-project go.
+sign-in. Local development uses the staging client, as Course Community's does (below). It signs people
+in itself until it moves to identity (Linear IT-150); then its clients and the project go.
 
 How Course Community's screen is set up, for a rebuild (Google Auth Platform → Branding and Audience):
 
